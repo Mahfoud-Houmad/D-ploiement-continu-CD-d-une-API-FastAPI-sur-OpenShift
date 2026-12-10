@@ -89,7 +89,7 @@ jobs:
           grep -q '^apiVersion:' ~/.kube/config
           grep -q '^kind: Config' ~/.kube/config
 
-          echo "Kubeconfig structure verified
+          echo "Kubeconfig structure verified"
 
       - name: Terraform Init
         run: terraform init
