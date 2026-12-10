@@ -29,8 +29,8 @@ resource "kubernetes_config_map" "app_config" {
     namespace = var.namespace_name
   }
 
-  data = {
-    APP_NAME    = "fastapi-starter"
+data = {
+    APP_NAME    = "api-mahfoud"
     ENVIRONMENT = "production"
   }
 }
