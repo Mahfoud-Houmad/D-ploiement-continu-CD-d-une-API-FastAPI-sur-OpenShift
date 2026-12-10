@@ -86,6 +86,10 @@ jobs:
           printf '%s\n' "$KUBECONFIG_CONTENT" > ~/.kube/config
           chmod 600 ~/.kube/config
           test -s ~/.kube/config
+          grep -q '^apiVersion:' ~/.kube/config
+          grep -q '^kind: Config' ~/.kube/config
+
+          echo "Kubeconfig structure verified
 
       - name: Terraform Init
         run: terraform init
