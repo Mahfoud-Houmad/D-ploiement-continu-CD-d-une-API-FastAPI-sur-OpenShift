@@ -169,3 +169,15 @@ jobs:
             -o jsonpath='{.spec.host}')
 
           echo "Application: https://$HOST"
+    
+      - name: Apply Kubernetes manifests
+        id: apply_manifests
+        run: kubectl apply -f k8s/ -n "$NAMESPACE"
+      - name: Automatic Rollback
+        if: ${{ failure() && steps.apply_manifests.outcome == 'success' }}
+        run: |
+          kubectl rollout undo deployment/fastapi-deployment \
+            -n "$NAMESPACE"
+
+          kubectl rollout status deployment/fastapi-deployment \
+            -n "$NAMESPACE" --timeout=120s
