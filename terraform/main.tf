@@ -21,7 +21,7 @@ variable "namespace_name" {
 resource "kubernetes_config_map" "app_config" {
   metadata {
     name      = "fastapi-config"
-    namespace = var.namespace_name
+    namespace = trimspace(var.namespace_name)
   }
 
   data = {
