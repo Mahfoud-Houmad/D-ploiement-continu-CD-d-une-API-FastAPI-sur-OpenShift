@@ -105,3 +105,60 @@ jobs:
 
       - name: Terraform Apply
         run: terraform apply -input=false tfplan    
+
+  k8s-deploy:
+    name: Kubernetes - Deployment & Monitoring
+
+    needs: [terraform-infra, docker-build-push]
+
+    runs-on: ubuntu-latest
+    environment: production
+
+    env:
+      NAMESPACE: ${{ vars.OPENSHIFT_NAMESPACE }}
+      IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/fastapi-app:${{ needs.docker-build-push.outputs.image_tag }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Install kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Configure kubeconfig
+        env:
+          KUBECONFIG_CONTENT: ${{ secrets.KUBECONFIG_CONTENT }}
+        run: |
+          mkdir -p ~/.kube
+          printf '%s\n' "$KUBECONFIG_CONTENT" > ~/.kube/config
+          chmod 600 ~/.kube/config
+          test -s ~/.kube/config
+          kubectl config current-context
+
+      - name: Set versioned image
+        run: |
+          sed -i "s|image: .*fastapi-app:latest|image: $IMAGE|" k8s/deployment.yml
+
+      - name: Apply Kubernetes manifests
+        run: kubectl apply -f k8s/ -n "$NAMESPACE"
+
+      - name: Rollout Status
+        run: |
+          kubectl rollout status deployment/fastapi-deployment \
+            -n "$NAMESPACE" --timeout=120s
+
+      - name: Smoke Test
+        run: |
+          kubectl get pods,svc -n "$NAMESPACE"
+
+          kubectl port-forward svc/fastapi-service 8080:80 \
+            -n "$NAMESPACE" >/tmp/port-forward.log 2>&1 &
+
+          PF_PID=$!
+
+          trap 'kill $PF_PID 2>/dev/null || true' EXIT
+
+          curl --fail --retry 10 --retry-connrefused \
+            --retry-delay 2 http://localhost:8080/health
