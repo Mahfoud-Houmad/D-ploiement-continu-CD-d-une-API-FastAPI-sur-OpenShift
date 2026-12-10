@@ -10,7 +10,7 @@ app = FastAPI(
 
 @app.get("/")
 def root():
-    return {"message": "message: Bonjour de Mahfoud - version 2"}
+    return {"message": "Bonjour de Mahfoud - version 2"}
 
 
 @app.get("/health")
