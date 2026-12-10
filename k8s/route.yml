@@ -11,3 +11,7 @@ spec:
 
   port:
     targetPort: http
+
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

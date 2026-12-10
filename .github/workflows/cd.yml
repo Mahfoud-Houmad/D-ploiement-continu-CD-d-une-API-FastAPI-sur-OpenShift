@@ -168,4 +168,4 @@ jobs:
             -n "$NAMESPACE" \
             -o jsonpath='{.spec.host}')
 
-          echo "Application: http://$HOST"
+          echo "Application: https://$HOST"
